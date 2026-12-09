@@ -83,6 +83,8 @@ pylint==2.16.0
     # via -r requirements/dev.in
 pyproject-hooks==1.0.0
     # via build
+pyyaml==6.0.2
+    # via -r requirements/base.txt
 six==1.16.0
     # via
     #   -r requirements/base.txt
@@ -108,6 +110,8 @@ traitlets==5.9.0
     # via
     #   ipython
     #   matplotlib-inline
+types-pyyaml==6.0.12.20240917
+    # via -r requirements/dev.in
 typing-extensions==4.4.0
     # via
     #   -r requirements/base.txt

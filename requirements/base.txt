@@ -14,6 +14,8 @@ mypy==0.991
     # via -r requirements/base.in
 mypy-extensions==0.4.3
     # via mypy
+pyyaml==6.0.2
+    # via -r requirements/base.in
 six==1.16.0
     # via html5lib
 soupsieve==2.3.2.post1

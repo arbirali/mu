@@ -4,3 +4,4 @@ black
 pylint
 ipdb
 pip-tools
+types-PyYAML
