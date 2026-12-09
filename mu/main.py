@@ -75,18 +75,7 @@ def parse_args() -> argparse.Namespace:
 
     # Attempt to guess input/output file format
     if args.from_format is None:
-        if args.input.lower().endswith(".html"):
-            args.from_format = "html"
-        elif args.input.lower().endswith(".md"):
-            args.from_format = "md"
-        elif os.path.isdir(args.input):
-            # Check if it's a folder_md course (has index.md)
-            if os.path.isfile(os.path.join(args.input, "index.md")):
-                args.from_format = "folder_md"
-            else:
-                args.from_format = "olx"
-        else:
-            raise MuError("Could not detect input file format.")
+        args.from_format = detect_input_format(args.input)
         logger.info("Detected input format: %s", args.from_format)
 
     if args.to_format is None:
@@ -101,6 +90,25 @@ def parse_args() -> argparse.Namespace:
         logger.info("Detected output format: %s", args.to_format)
 
     return args
+
+
+def detect_input_format(path: str) -> str:
+    """
+    Guess the input format from the file extension or the folder content.
+    """
+    if path.lower().endswith(".html"):
+        return "html"
+    if path.lower().endswith(".md"):
+        return "md"
+    if os.path.isdir(path):
+        # OLX folders are identified by their course.xml file. Check for it first,
+        # in case an OLX folder also contains an index.md file.
+        if os.path.isfile(os.path.join(path, "course.xml")):
+            return "olx"
+        if os.path.isfile(os.path.join(path, "index.md")):
+            return "folder_md"
+        return "olx"
+    raise MuError("Could not detect input file format.")
 
 
 if __name__ == "__main__":
