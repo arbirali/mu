@@ -19,29 +19,15 @@ Check out the [course.md](https://github.com/overhangio/mu/blob/main/examples/co
 
 ### Using the development version from source
 
-Since the PyPI version may not include the latest features and fixes, you can install directly from the repository:
+The PyPI release may not include the latest features and fixes. To install the development version from the repository:
 
-1. Clone the repository:
-    ```bash
-    git clone https://github.com/overhangio/mu.git
-    cd mu
-    ```
-
-2. Create a virtual environment:
-    ```bash
-    python -m venv venv
-    source venv/bin/activate  # On Windows: venv\Scripts\activate
-    ```
-
-3. Install in editable mode with development dependencies:
-    ```bash
-    pip install -e .
-    ```
-
-Alternatively, if you only want the latest features without development tools:
-    ```bash
-    pip install -e .
-    ```
+```bash
+git clone https://github.com/overhangio/mu.git
+cd mu
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+pip install -e .
+```
 
 Conversion from and to Markdown is handled with the help of [Pandoc](https://pandoc.org/). Thus, a recent version of Pandoc is required when working with Markdown documents. See the corresponding [installation instructions](https://pandoc.org/installing.html).
 
@@ -59,13 +45,13 @@ When writing Markdown files, the generated documents will include non-standard (
 
 ### Folder Markdown
 
-For large courses, you can organize your content across multiple Markdown files in a folder structure instead of a single file. This is useful for team collaboration and better file organization.
+For large courses, you can split the content into several Markdown files organized in folders, instead of writing a single file. This makes the course easier to navigate and to edit as a team.
 
 **Folder structure:**
 
 ```
 course_folder/
-├── index.md                     # Course metadata and description
+├── index.md                     # Course metadata
 ├── chapter1/
 │   ├── index.md                 # Chapter metadata
 │   ├── sequential1/
@@ -78,7 +64,9 @@ course_folder/
     └── ...
 ```
 
-**File format:** Each Markdown file can include optional YAML frontmatter for metadata:
+Each chapter and sequential is a folder that contains an `index.md` file. Each unit is a Markdown file inside a sequential folder. Folders without an `index.md` file, and Markdown files placed anywhere else, are skipped with a warning. Files and folders whose name starts with a dot are ignored.
+
+**Front matter:** each Markdown file can start with optional YAML front matter:
 
 ```yaml
 ---
@@ -86,17 +74,16 @@ title: My Unit Title
 order: 1
 hidden: false
 ---
-
-
 ```
 
-**Metadata fields:**
-- `title`: Display name (uses filename if not specified)
-- `order`: Numeric ordering (default: 9999, sorted ascending)
-- `hidden` or `draft`: Set to `true` to exclude from compilation
-- `org`, `course`, `url_name`: Available at course level for OLX metadata
+- `title`: display name. Defaults to the folder or file name (without `.md`).
+- `order`: integer used to sort chapters, sequentials and units (ascending). Items with the same `order` are sorted by folder or file name. Default: 9999.
+- `hidden` or `draft`: set to `true` to exclude the chapter, sequential or unit from the course.
+- `org`, `course`, `url_name`: OLX metadata, read from the course `index.md` only. Defaults: `org`, `course` and `course`.
 
-**Important:** Course, chapter, and sequential `index.md` files should contain only frontmatter. Any text in the body of these files will be ignored with a warning. If you need to add notes or comments for organization, use HTML comments:
+Invalid front matter, such as `order: first`, stops the conversion with an error that names the file.
+
+**Index files:** course, chapter and sequential `index.md` files should contain only front matter. Any other text in them is ignored, with a warning. To keep notes for other authors, use HTML comments, which are ignored without a warning:
 
 ```markdown
 ---
@@ -107,27 +94,23 @@ order: 1
 <!-- This is an internal note and will be ignored -->
 ```
 
-Only unit files (non-index markdown files within sequentials) should contain actual content in their body.
+**Unit files:** the unit title becomes a level-4 heading (`####`) in the merged course, so any headings inside a unit, such as the title of a video or problem, must be level 5 (`#####`). See [examples/course_folder](./examples/course_folder) for a complete course.
 
-**Usage:**
+**Usage:** a folder that contains an `index.md` file, and no `course.xml` file, is detected as Folder Markdown. You can also pass `-f folder_md`.
 
 ```bash
-# Compile folder markdown to single markdown
+# Folder Markdown -> single-file Markdown
 mu /path/to/course_folder /path/to/compiled.md
 
-# Or directly to OLX
+# Folder Markdown -> OLX
 mu /path/to/course_folder /path/to/olx/
 ```
 
-**Debug mode:**
-
-To debug the folder markdown compilation process, set the `MU_DEBUG_FOLDER_MD` environment variable:
+**Debug mode:** to inspect the merged Markdown file before it is converted to the target format, set the `MU_DEBUG_FOLDER_MD` environment variable. The temporary file is kept, and its path is logged:
 
 ```bash
 MU_DEBUG_FOLDER_MD=1 mu /path/to/course_folder /path/to/olx/
 ```
-
-This will keep the temporary merged markdown file and print its location to the console, allowing you to inspect the intermediate merged markdown before it's converted to the target format.
 
 ## Examples
 
@@ -152,6 +135,11 @@ Raw HTML | ✅ | ✅
 ##### Writer
 
 * Multiple choice questions are always rendered as checkboxes, and not as single-choice questions.
+
+#### Folder Markdown
+
+* Folder Markdown can be read but not written: `mu` cannot convert a course to Folder Markdown. Use single-file Markdown as the output format instead.
+* The files are merged into a temporary file before conversion, so image and link paths relative to a unit file are not rewritten. Use absolute URLs, or paths that are valid for the target platform.
 
 ## Contributing
 
